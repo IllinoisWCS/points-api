@@ -16,7 +16,11 @@ mongoose.connect(process.env.MONGODB_URI);
 app.use(cookieParser());
 app.use(
   cors({
-    origin: process.env.BASE_URL,
+    origin: [
+      process.env.BASE_URL,
+      'http://localhost:3001',
+      'https://wcs.illinois.edu'
+    ],
     credentials: true
   })
 );
