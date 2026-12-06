@@ -6,6 +6,7 @@ import isOfficer from '../middlewares/isOfficer';
 import { syncMapStories } from '../utils/mapSync';
 export const mapStoriesRoute = express.Router();
 
+// only the fields the website shows (_id is included by default).
 // the Notion headshotUrl is left out because that link expires;
 // headshotUrl in the response points to GET /stories/:id/headshot instead.
 const PUBLIC_FIELDS =
