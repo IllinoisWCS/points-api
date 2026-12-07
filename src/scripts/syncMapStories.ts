@@ -18,9 +18,10 @@ async function main() {
 
   // ensures sync process finishes before main finishes
   try {
-    const { synced, skipped, removed, geocoded } = await syncMapStories();
+    const { synced, skipped, removed, geocoded, headshots } =
+      await syncMapStories();
     console.log(
-      `Sync complete: synced ${synced}, skipped ${skipped}, removed ${removed}, geocoded ${geocoded}`
+      `Sync complete: synced ${synced}, skipped ${skipped}, removed ${removed}, geocoded ${geocoded}, headshots ${headshots}`
     );
   } finally {
     await mongoose.disconnect();

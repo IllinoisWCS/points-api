@@ -2,12 +2,15 @@ import { Client } from '@notionhq/client';
 import { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints';
 import { geocode } from './geocode';
 import MapStory from '../models/mapStory';
+import MapHeadshot from '../models/mapHeadshot';
+import saveHeadshot from './headshot';
 
 export interface SyncCounts {
   synced: number;
   skipped: number;
   removed: number;
   geocoded: number;
+  headshots: number;
 }
 
 type NotionProperty = PageObjectResponse['properties'][string];
@@ -137,6 +140,7 @@ export async function syncMapStories(): Promise<SyncCounts> {
         const properties = page.properties;
 
         return {
+          notionEditedAt: new Date(page.last_edited_time),
           company: getText(properties['Company']),
           name: getText(properties['Name']),
           gradYear: getNumber(properties['Graduation Year']),
@@ -162,6 +166,7 @@ export async function syncMapStories(): Promise<SyncCounts> {
   let skipped = 0;
   let removed = 0;
   let geocoded = 0;
+  let headshots = 0;
 
   const existingStories = await MapStory.find({});
   const existingById = new Map(
@@ -208,10 +213,12 @@ export async function syncMapStories(): Promise<SyncCounts> {
 
     try {
       // if geocoding failed, clear any old coordinates so the next sync retries
+      const { notionEditedAt, headshotUrl, ...storyData } = story;
+
       const update =
         lat !== undefined && long !== undefined
-          ? { ...story, lat, long }
-          : { ...story, $unset: { lat: 1, long: 1 } };
+          ? { ...storyData, lat, long }
+          : { ...storyData, $unset: { lat: 1, long: 1 } };
 
       // find existing story and updates information
       await MapStory.findOneAndUpdate(
@@ -221,6 +228,33 @@ export async function syncMapStories(): Promise<SyncCounts> {
       );
       ++synced;
       console.log(`Saved story: ${story.name}`);
+
+      // sync headshot if necessary
+      if (!story.headshotUrl) {
+        // delete saved headshot if the Notion field is empty
+        await MapHeadshot.deleteOne({ notionPageId: story.notionPageId });
+      } else {
+        const existingHeadshot = await MapHeadshot.findOne({
+          notionPageId: story.notionPageId
+        });
+
+        // download if no headshot exists or the Notion page was edited
+        if (
+          !existingHeadshot ||
+          !existingHeadshot.notionEditedAt ||
+          story.notionEditedAt > existingHeadshot.notionEditedAt
+        ) {
+          const saved = await saveHeadshot(
+            story.notionPageId,
+            story.headshotUrl,
+            story.notionEditedAt
+          );
+
+          if (saved) {
+            ++headshots;
+          }
+        }
+      }
     } catch (error) {
       // handle error if save fails
       ++skipped;
@@ -242,7 +276,12 @@ export async function syncMapStories(): Promise<SyncCounts> {
       notionPageId: { $nin: notionPageIds }
     });
     removed = deleteResult.deletedCount;
+
+    // deletes headshot from MongoDB
+    await MapHeadshot.deleteMany({
+      notionPageId: { $nin: notionPageIds }
+    });
   }
 
-  return { synced, skipped, removed, geocoded };
+  return { synced, skipped, removed, geocoded, headshots };
 }
