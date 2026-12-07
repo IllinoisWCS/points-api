@@ -15,9 +15,9 @@ declare global {
     // will need a real per event duration
     totalHours: number;
     totalPoints: number; // sum of Event.points
-    eventCountsByType: Record<EventCategory, number>; // a
-    mostAttendedType: { type: EventCategory; count: number } | null; //
-    busiestMonth: { month: string; count: number } | null; // YYYY-MM
+    eventCountsByType: Record<EventCategory, number>; // all keys present
+    mostAttendedType: { type: EventCategory; count: number } | null; // ties: alphabetical
+    busiestMonth: { month: string; count: number } | null; // "YYYY-MM"
     featuredBadge: {
       name: string;
       description: string;
@@ -25,7 +25,7 @@ declare global {
       shape: BadgeShape;
       tier: Tier | null;
     } | null;
-    badgesEarned: number; // User.badges.length during their entire time at WCS
+    badgesEarned: number; // User.badges.length (lifetime)
   }
 }
 
