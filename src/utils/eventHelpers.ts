@@ -2,7 +2,11 @@ const CATEGORY_DEFAULTS: Record<string, number> = {
   corporate: 1,
   explorations: 1,
   mentoring: 1,
-  social: 1
+  social: 1,
+  outreach: 1,
+  generalMeeting: 1,
+  openOffice: 1,
+  other: 1
 };
 
 export function getEventHours(event: Event): number {

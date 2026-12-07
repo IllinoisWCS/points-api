@@ -7,8 +7,9 @@ declare global {
     | 'outreach'
     | 'mentoring'
     | 'explorations'
-    | 'generalMeeting';
-  'openOffice' | 'other';
+    | 'generalMeeting'
+    | 'openOffice'
+    | 'other';
 
   interface Event {
     _id: Types.ObjectId;
