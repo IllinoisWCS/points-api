@@ -140,3 +140,27 @@ authRoute.post('/logout', function (req, res, next) {
     res.sendStatus(200);
   });
 });
+
+// Local-only login for testing without UIUC login.
+// Only active when ENABLE_DEV_LOGIN=true is in your local .env. Never set this on the live server.
+if (process.env.ENABLE_DEV_LOGIN === 'true') {
+  authRoute.get('/dev-login', async (req, res, next) => {
+    try {
+      const netId = String(req.query.netId ?? '').trim();
+      if (!netId) return res.status(400).send('netId is required');
+
+      const user = await User.findOneAndUpdate(
+        { netId },
+        { $setOnInsert: { name: netId } },
+        { upsert: true, new: true }
+      );
+      if (!user) return res.sendStatus(500);
+
+      req.login({ _id: user._id, netId: user.netId, role: user.role }, (err) =>
+        err ? next(err) : res.redirect(process.env.BASE_URL)
+      );
+    } catch (err) {
+      next(err);
+    }
+  });
+}
