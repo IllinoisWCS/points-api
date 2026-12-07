@@ -8,6 +8,7 @@ declare global {
     | 'mentoring'
     | 'explorations'
     | 'generalMeeting'
+    | 'openOffice'
     | 'other';
 
   interface Event {
