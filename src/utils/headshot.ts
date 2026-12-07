@@ -2,7 +2,8 @@ import MapHeadshot from '../models/mapHeadshot';
 
 async function saveHeadshot(
   notionPageId: string,
-  url?: string | null
+  url: string | null | undefined,
+  notionEditedAt: Date
 ): Promise<boolean> {
   // returns false if url is invalid
   if (!url) {
@@ -43,7 +44,7 @@ async function saveHeadshot(
     // save headshot to MongoDB
     await MapHeadshot.findOneAndUpdate(
       { notionPageId },
-      { notionPageId, contentType, data },
+      { notionPageId, contentType, data, notionEditedAt },
       { upsert: true, runValidators: true }
     );
 
